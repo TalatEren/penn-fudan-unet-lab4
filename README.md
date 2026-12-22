@@ -39,3 +39,5 @@ A possible improvement is synchronized image-mask augmentation and higher-resolu
 The Colab notebook reproduces training, evaluation and visualizations. For the app, install dependencies with `pip install -r requirements.txt` and run `streamlit run app.py`. For Streamlit Community Cloud, select this repository, its branch and `app.py` as the entry point.
 
 `artifacts/unet.keras` is the validation-selected model. The JSON metrics and history and the PNG figures are outputs from this run. Dataset source: University of Pennsylvania, Penn-Fudan Database for Pedestrian Detection and Segmentation.
+
+The deployed app includes five selectable held-out test images with their binary ground truth, predictions, per-image Dice and IoU, and qualitative observations. You can also upload a PNG or JPEG.
