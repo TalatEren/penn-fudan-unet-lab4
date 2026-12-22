@@ -1,43 +1,47 @@
 # Lab 4: U-Net on Penn-Fudan
 
-Binary pedestrian semantic segmentation using the [Penn-Fudan dataset](https://www.cis.upenn.edu/~jshi/ped_html/).
+Binary pedestrian semantic segmentation with a Keras U-Net and a Streamlit demo.
 
-## Data and method
+## Data and preprocessing
 
-All 170 image-mask pairs were matched by filename. Nonzero instance IDs were converted to foreground 1; background remains 0. RGB images were resized to 128 x 128 using bilinear interpolation and normalized to [0, 1]; masks used nearest-neighbor interpolation.
+The 170 [Penn-Fudan](https://www.cis.upenn.edu/~jshi/ped_html/) image-mask pairs are matched by filename. RGB images are resized to 128 x 128 with bilinear interpolation and normalized to [0, 1]. Nonzero instance IDs become foreground; masks use nearest-neighbor resizing.
 
-An image-level split with seed 42 produced 118 training, 26 validation and 26 test images. The test set was not used for training or checkpoint selection.
+An image-level split with seed 42 gives 118 training, 26 validation and 26 test images.
 
-The Keras U-Net has four encoder levels, skip connections, a transposed-convolution decoder and a sigmoid output. Adam learning rate 0.001, binary cross-entropy, batch size 8 and 25 epochs were used. The checkpoint with lowest validation loss was selected.
+## Training and selection
 
-## Held-out test results
+A four-level baseline U-Net (16-256 filters, 25 epochs) and a wider U-Net (32-512 filters, 30 epochs) were trained with Adam 0.001, binary cross-entropy and batch size 8. The wider candidate adds paired horizontal flips to training only. Checkpoints and the variant were selected by minimum validation loss, not by test scores.
 
-- Mean Dice per image: 0.6178
+Selected: **wider U-Net with horizontal flips**. Best epoch: 28. Minimum validation loss: baseline 0.2187; candidate 0.1567.
 
-- Mean IoU per image: 0.4620
+## Test results
 
-- Global pixel accuracy: 0.8952; threshold: 0.5; best epoch: 24
+- Mean Dice per image: 0.7855
 
-Dice = 2TP/(2TP+FP+FN) and IoU = TP/(TP+FP+FN), computed per image and averaged. Accuracy is the proportion of correctly classified pixels over the full test set. A small epsilon is used to handle empty masks.
+- Mean IoU per image: 0.6607
 
-![Training and validation loss](artifacts/loss.png)
+- Global pixel accuracy: 0.9245; threshold 0.5
 
-![Training images and ground truth before training](artifacts/training_examples.png)
+Dice = 2TP/(2TP+FP+FN) and IoU = TP/(TP+FP+FN), computed per image then averaged. Accuracy is computed across all test pixels and may be inflated by background. A small epsilon handles empty masks.
 
-![Five test images, ground truth and predictions](artifacts/test_examples.png)
+The baseline was previously evaluated on this same test set before this refinement. Although the new variant was selected by validation loss, the test set is no longer a fully fresh estimate; evaluation on an independent dataset is needed.
 
-## Interpretation and limitations
+## Visuals
 
-Loss generally decreased over training, with minimum validation loss at epoch 24. The test examples show detected pedestrians as well as missed or imperfect regions; overlap scores should be considered alongside pixel accuracy, which can be inflated by background pixels.
+- [Training and validation loss](artifacts/loss.png)
 
-The dataset is small and comes from limited scenes, so performance on new settings is uncertain. Resizing to 128 x 128 can lose small pedestrians and boundary detail. Binary segmentation merges adjacent people rather than distinguishing instances.
+- [Five training images and binary masks](artifacts/training_examples.png)
 
-A possible improvement is synchronized image-mask augmentation and higher-resolution inputs; select changes using validation data and evaluate again on an independent test set.
+- [Five test images, ground truth and predictions](artifacts/test_examples.png)
+
+The app also provides a sample selector with per-image Dice, IoU, foreground coverage and pixel error counts, plus an upload demo.
+
+## Limitations and improvement
+
+The dataset is small and from limited scenes. Resizing loses fine boundaries and binary segmentation cannot separate touching individuals. Predictions can miss people or limbs and include false positives. Try additional paired augmentation or higher-resolution inputs and evaluate on independent data.
 
 ## Run
 
-The Colab notebook reproduces training, evaluation and visualizations. For the app, install dependencies with `pip install -r requirements.txt` and run `streamlit run app.py`. For Streamlit Community Cloud, select this repository, its branch and `app.py` as the entry point.
+The notebook reproduces training and evaluation. For the app: `pip install -r requirements.txt` then `streamlit run app.py`. The selected model and generated artifacts are required in `artifacts/`.
 
-`artifacts/unet.keras` is the validation-selected model. The JSON metrics and history and the PNG figures are outputs from this run. Dataset source: University of Pennsylvania, Penn-Fudan Database for Pedestrian Detection and Segmentation.
-
-The deployed app includes five selectable held-out test images with their binary ground truth, predictions, per-image Dice and IoU, and qualitative observations. You can also upload a PNG or JPEG.
+The checkpoint is stored losslessly as artifacts/unet.part1 and unet.part2 to fit the browser upload limit. The app joins them in a temporary file when loading.

@@ -1,11 +1,14 @@
 {
-  "dice_mean_per_image": 0.6177714412493993,
-  "iou_mean_per_image": 0.46203991618651585,
-  "pixel_accuracy": 0.8951674241286057,
+  "dice_mean_per_image": 0.7854926943896932,
+  "iou_mean_per_image": 0.6607453196805391,
+  "pixel_accuracy": 0.9244971642127404,
   "n_train": 118,
   "n_validation": 26,
   "n_test": 26,
-  "best_epoch": 24,
+  "best_epoch": 28,
   "threshold": 0.5,
-  "seed": 42
+  "seed": 42,
+  "selected_variant": "wider U-Net with horizontal flips",
+  "baseline_val_loss": 0.2187085747718811,
+  "candidate_val_loss": 0.1567479521036148
 }
